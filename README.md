@@ -61,6 +61,3 @@ Open http://localhost:3000 in a current browser. The preview uses an ephemeral s
 
 See `public/search.js` for the MiniLM, BM25 and rank fusion implementation. The browser loads the ONNX model on first search.
 
-## Credits
-
-Built from Folio with [PDF.js](https://github.com/mozilla/pdf.js) and [Groq](https://console.groq.com/docs). Uses [ONNX Runtime](https://github.com/microsoft/onnxruntime) and [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2). The original retrieval comparison was inspired by [Hybrid-RAG](https://github.com/sufyan26053/Hybrid-RAG).
