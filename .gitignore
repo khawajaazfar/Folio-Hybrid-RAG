@@ -1,0 +1,6 @@
+node_modules/
+.vercel/
+.env*
+public/reader/
+*.log
+.DS_Store

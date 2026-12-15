@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folio · Hybrid RAG</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/globals.css">
+<script type="module" src="/app.js"></script>
+</head><body><div id="folio">
+<aside>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="2" width="30" height="30" rx="9" fill="#6444cc"/><path fill="#fff" d="M9 10 16 12V26L9 23ZM18 12 25 9V22L18 26Z"/><path fill="#d7cafb" d="M10 7 17 10 24 6V9L17 12 10 9Z"/></svg>Folio</div>
+  <button class="primary" id="upload"><span data-icon="plus"></span>Upload PDF</button>
+  <input type="file" id="file" accept=".pdf,application/pdf" hidden>
+  <div id="workspace">
+    <h2>Document</h2>
+    <div id="active" hidden>
+      <div class="fileInfo"><span data-icon="file"></span><div><b id="filename"></b><small id="meta"></small></div><button class="icon" id="clear" aria-label="Remove document" title="Remove document" data-icon="close"></button></div>
+      <a id="preview" href="/sample.pdf" target="_blank" rel="noopener">Open sample PDF</a>
+    </div>
+    <button id="sample" hidden>Load sample handbook</button>
+  </div>
+  <section id="recent">
+    <h2>Recent questions</h2>
+    <nav id="log"></nav>
+  </section>
+  <div class="bottom"><button id="help"><span data-icon="help"></span>How it works</button><span class="privacy"><span data-icon="lock"></span>PDF search in your browser</span></div>
+</aside>
+<main>
+  <header><div class="crumb"><span data-icon="panel"></span>PDF workspace</div><button id="status"><i></i><span>Connect Groq</span></button></header>
+  <div id="desk">
+    <section id="intro">
+      <svg class="art" viewBox="0 0 260 146" aria-hidden="true">
+        <ellipse cx="129" cy="133" rx="106" ry="7" fill="#f1edf9"/>
+        <circle cx="130" cy="80" r="63" fill="#f4f0ff"/>
+        <g stroke="#483979" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M32 114Q23 121 33 131H191L221 111 73 104Z" fill="#aa92f3"/>
+          <path d="M36 115H191V128H36Q28 121 36 115" fill="#fff9ed"/>
+          <path d="M191 115 218 100V113L191 128Z" fill="#6245b6"/>
+          <path d="M32 114H192L220 98H61Z" fill="#bfaaf7"/>
+          <path d="M56 95 84 79 219 79Q229 87 219 94L194 111H56Z" fill="#f1ac69"/>
+          <path d="M56 96H191Q199 103 191 110H56Z" fill="#fff8e8"/>
+          <path d="M53 94 83 77H219L193 95Z" fill="#ffd492"/>
+          <path d="M71 104H175M49 121H141" stroke="#c5b9ad" stroke-width="1.3"/>
+          <path d="M60 132V92Q45 80 47 66Q62 69 63 87Q58 59 68 53Q77 65 64 93" fill="#8ccab3" transform="translate(-22 -22) rotate(-12 60 92)"/>
+          <path d="M56 91 85 76 198 71 194 88 129 99Z" fill="#513a9c"/>
+          <path d="M129 92Q105 68 62 72L52 30Q92 29 123 54L129 92" fill="#c3affd"/>
+          <path d="M129 92Q150 72 192 76L209 32Q162 30 127 55Z" fill="#9273ee"/>
+          <path d="M128 92Q105 72 67 69L57 25Q97 25 124 53Z" fill="#fffdf6"/>
+          <path d="M128 92Q148 70 188 71L201 25Q163 24 124 53Z" fill="#fffdf6"/>
+          <path d="M128 92Q142 65 178 60L187 15Q151 19 124 53Q93 18 70 18L78 58Q104 66 128 92Z" fill="#fffcf5"/>
+          <path d="M124 53 128 91" stroke="#66529b"/>
+          <path d="M87 36Q101 41 112 54M88 44Q99 48 109 58M141 54Q152 41 172 35M142 61Q156 48 170 44" fill="none" stroke="#b3a6ce" stroke-width="1.7"/>
+          <path d="M147 72Q164 60 179 59L175 82 165 78 155 86 158 66" fill="#f7aa72"/>
+          <path d="M213 48Q214 62 226 62Q214 63 213 76Q211 63 200 62Q212 61 213 48Z" fill="#ffce79" stroke-width="1.6"/>
+          <path d="M112 5V20M105 12H119M231 79V87M227 83H235M26 92V102M21 97H31" stroke="#9572dc"/>
+        </g>
+      </svg>
+      <h1>Ask your <em>document</em></h1>
+      <p id="hint">Find answers and check the pages they came from.</p>
+    </section>
+    <form id="query">
+      <textarea maxlength="1000" id="question" rows="2" aria-label="Question" placeholder="Ask a question about this PDF…" required></textarea>
+      <div class="controls"><div class="tabs" role="group" aria-label="Search mode">
+        <button type="button" data-mode="hybrid" aria-pressed="true"><span data-icon="layers"></span>Hybrid</button>
+        <button type="button" data-mode="semantic" aria-pressed="false"><span data-icon="waves"></span>Semantic</button>
+        <button type="button" data-mode="compare" aria-pressed="false"><span data-icon="compare"></span>Compare</button>
+      </div><button class="primary" id="send" aria-label="Ask question" data-icon="send" disabled></button></div>
+    </form>
+    <div role="status" id="message"></div>
+    <section id="ideas" hidden>
+      <h2>Try asking</h2>
+      <button>When is the library open on weekends?<span data-icon="chat"></span></button>
+      <button>How do I book a study room?<span data-icon="chat"></span></button>
+      <button>How many books can I borrow?<span data-icon="chat"></span></button>
+    </section>
+    <section id="results" hidden>
+      <div class="resultHead"><h3 id="asked"></h3><button id="save" title="Download results as JSON"><span data-icon="download"></span>Export</button></div>
+      <div id="columns"></div>
+    </section>
+  </div>
+</main>
+<dialog><button class="icon" aria-label="Close" id="close" data-icon="close"></button><h3>Groq settings</h3><p class="explain">Your PDF stays in this tab. When answers are enabled, Folio sends your question and up to three passages per search method to Groq. Compare can use two requests.</p><div id="linked" hidden><b>Groq key connected</b><button id="remove">Remove key</button></div><form id="credentials" autocomplete="off"><label for="key">Groq API key</label><input type="password" id="key" placeholder="gsk_…" minlength="20" maxlength="240" required autocomplete="off" spellcheck="false"><p>Encrypted in this browser for 12 hours. <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Get a key from Groq</a></p><button id="connect" class="primary">Connect Groq</button></form><div role="status" id="feedback"></div><label for="model">Answer model</label><select id="model"><option value="openai/gpt-oss-20b">GPT-OSS 20B</option><option value="openai/gpt-oss-120b">GPT-OSS 120B</option><option value="llama-3.3-70b-versatile">Llama 3.3 70B</option></select><label><input id="generate" type="checkbox" disabled> Generate answers with Groq</label><p>Semantic finds passages with similar meaning. Hybrid adds keyword search. Compare shows both rankings. Check citations against the PDF.</p><button id="done" class="primary">Done</button></dialog></div></body></html>
